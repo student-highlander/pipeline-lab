@@ -5,3 +5,85 @@ Login Succeeded
 === Новая версия 0.2.0: новое поле в ответе / ===
 
 $ git diff app/app.py
+Тег v0.2.0 уже есть
+
+$ git log --oneline -1 v0.2.0
+ba6d9e0 feat: новое поле в ответе /
+
+Жду, пока GitHub Actions опубликует ghcr.io/student-highlander/pipeline-lab:0.2.0 (до 15 минут)...
+Образ ghcr.io/student-highlander/pipeline-lab:0.2.0 опубликован. Жду завершения smoke-джобы...
+
+=== Деплой 0.2.0 ===
+
+$ grep image docker-compose.deploy.yml
+    image: localhost:8081/docker/student-highlander/pipeline-lab:0.2.0
+
+$ docker pull localhost:8081/docker/student-highlander/pipeline-lab:0.2.0
+0.2.0: Pulling from docker/student-highlander/pipeline-lab
+7e491ac8ab84: Pulling fs layer
+95e67d9a68c4: Pulling fs layer
+c349db9c5ea9: Pulling fs layer
+a60f705b6f2b: Pulling fs layer
+00bfd61f23e6: Pulling fs layer
+15ea55d40302: Pulling fs layer
+899b8b6975e3: Pulling fs layer
+9753931a3f5e: Pulling fs layer
+7e491ac8ab84: Already exists
+95e67d9a68c4: Already exists
+c349db9c5ea9: Already exists
+a60f705b6f2b: Already exists
+00bfd61f23e6: Already exists
+15ea55d40302: Already exists
+899b8b6975e3: Already exists
+44136fa355b3: Already exists
+9753931a3f5e: Download complete
+9753931a3f5e: Pull complete
+5a64b4fd2826: Download complete
+Digest: sha256:2250b6a2fd686a4a687da23b3af9fbdd58e116c94f1985c1269ec0b9a53476a2
+Status: Downloaded newer image for localhost:8081/docker/student-highlander/pipeline-lab:0.2.0
+localhost:8081/docker/student-highlander/pipeline-lab:0.2.0
+
+$ docker compose -f docker-compose.deploy.yml up -d
+time="2026-12-21T13:29:03Z" level=warning msg="Found orphan containers (artifactory, artifactory-postgres) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container demo-app Recreate 
+ Container demo-app Recreated 
+ Container demo-app Starting 
+ Container demo-app Started 
+
+$ docker compose -f docker-compose.deploy.yml ps
+NAME                   IMAGE                                                         COMMAND                  SERVICE       CREATED          STATUS                   PORTS
+artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest         "/usr/local/bin/fips…"   artifactory   3 hours ago      Up 9 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+artifactory-postgres   postgres:16-alpine                                            "docker-entrypoint.s…"   postgres      3 hours ago      Up 9 minutes (healthy)   5432/tcp
+demo-app               localhost:8081/docker/student-highlander/pipeline-lab:0.2.0   "python -m flask --a…"   app           11 seconds ago   Up 1 second              0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp
+
+$ curl -s localhost:8080/health
+{"status":"ok"}
+
+
+$ curl -s localhost:8080
+{"message":"\u043d\u043e\u0432\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f","service":"demo-app","version":"0.2.0"}
+
+
+=== «Инцидент»: откат на 0.1.0 без пересборки ===
+
+$ grep image docker-compose.deploy.yml
+    image: localhost:8081/docker-release-local/pipeline-lab:0.1.0
+
+$ time docker compose -f docker-compose.deploy.yml up -d
+time="2026-12-21T13:29:15Z" level=warning msg="Found orphan containers (artifactory, artifactory-postgres) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container demo-app Recreate 
+ Container demo-app Recreated 
+ Container demo-app Starting 
+ Container demo-app Started 
+
+real	0m10.571s
+user	0m0.076s
+sys	0m0.039s
+
+$ curl -s localhost:8080
+{"service":"demo-app","version":"0.1.0"}
+
+
+Лог сохранён: report-logs/task07.txt
+Отправьте его в репозиторий:
+  git add report-logs docker-compose.deploy.yml && git commit -m 'logs: task07' && git push
