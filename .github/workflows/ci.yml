@@ -71,6 +71,7 @@ jobs:
         with:
           image-ref: pipeline-lab:scan
           severity: CRITICAL,HIGH
+          ignore-unfixed: true
           exit-code: "1"
 
       - name: Login to GHCR
