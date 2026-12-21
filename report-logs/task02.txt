@@ -1,13 +1,8 @@
-### task02 · 2026-12-21 12:18:12
+### task02 · 2026-12-21 13:26:23
 
 $ docker login localhost:8081 -u admin --password-stdin
 Login Succeeded
-
-$ git tag v0.1.0
-
-$ git push origin v0.1.0
-To https://github.com/student-highlander/pipeline-lab
- * [new tag]         v0.1.0 -> v0.1.0
+Тег v0.1.0 уже есть
 
 $ git log --oneline -1 v0.1.0
 0a7766d scripts: jf CLI без интерактивных вопросов, таймауты
@@ -16,25 +11,33 @@ $ git log --oneline -1 v0.1.0
 Образ ghcr.io/student-highlander/pipeline-lab:0.1.0 опубликован. Жду завершения smoke-джобы...
 
 $ docker pull localhost:8081/docker/student-highlander/pipeline-lab:0.1.0
-Error response from daemon: failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:0.1.0": localhost:8081/docker/student-highlander/pipeline-lab:0.1.0: not found
+0.1.0: Pulling from docker/student-highlander/pipeline-lab
+Digest: sha256:e11480fd3f688a21c62aed02347f75d65b73496d1e8ec1f39e2331e5551a1296
+Status: Image is up to date for localhost:8081/docker/student-highlander/pipeline-lab:0.1.0
+localhost:8081/docker/student-highlander/pipeline-lab:0.1.0
 
 $ grep image docker-compose.deploy.yml
     image: localhost:8081/docker/student-highlander/pipeline-lab:0.1.0
 
 $ docker compose -f docker-compose.deploy.yml up -d
- Image localhost:8081/docker/student-highlander/pipeline-lab:0.1.0 Pulling 
- Image localhost:8081/docker/student-highlander/pipeline-lab:0.1.0 Error failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:0.1.0": localhost:8081/docker/student-highlander/pipeline-lab:0.1.0: not found
-Error response from daemon: failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:0.1.0": localhost:8081/docker/student-highlander/pipeline-lab:0.1.0: not found
+time="2026-12-21T13:27:27Z" level=warning msg="Found orphan containers (artifactory, artifactory-postgres) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container demo-app Recreate 
+ Container demo-app Recreated 
+ Container demo-app Starting 
+ Container demo-app Started 
 
 $ docker compose -f docker-compose.deploy.yml ps
-NAME                   IMAGE                                                   COMMAND                  SERVICE       CREATED             STATUS                    PORTS
-artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest   "/usr/local/bin/fips…"   artifactory   About an hour ago   Up 38 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
-artifactory-postgres   postgres:16-alpine                                      "docker-entrypoint.s…"   postgres      About an hour ago   Up 38 minutes (healthy)   5432/tcp
+NAME                   IMAGE                                                         COMMAND                  SERVICE       CREATED          STATUS                   PORTS
+artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest         "/usr/local/bin/fips…"   artifactory   3 hours ago      Up 8 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+artifactory-postgres   postgres:16-alpine                                            "docker-entrypoint.s…"   postgres      3 hours ago      Up 8 minutes (healthy)   5432/tcp
+demo-app               localhost:8081/docker/student-highlander/pipeline-lab:0.1.0   "python -m flask --a…"   app           12 seconds ago   Up 1 second              0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp
 
 $ curl -s localhost:8080/health
+{"status":"ok"}
 
 
 $ curl -s localhost:8080
+{"service":"demo-app","version":"0.1.0"}
 
 
 Лог сохранён: report-logs/task02.txt

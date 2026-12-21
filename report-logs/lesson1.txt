@@ -1,24 +1,22 @@
-### lesson1 · 2026-12-21 12:16:14
+### lesson1 · 2026-12-21 13:26:06
 === Стенд JCR ===
 
 $ docker compose ps
-NAME                   IMAGE                                                   COMMAND                  SERVICE       CREATED             STATUS                    PORTS
-artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest   "/usr/local/bin/fips…"   artifactory   About an hour ago   Up 33 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
-artifactory-postgres   postgres:16-alpine                                      "docker-entrypoint.s…"   postgres      About an hour ago   Up 33 minutes (healthy)   5432/tcp
+NAME                   IMAGE                                                         COMMAND                  SERVICE       CREATED          STATUS                   PORTS
+artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest         "/usr/local/bin/fips…"   artifactory   3 hours ago      Up 6 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+artifactory-postgres   postgres:16-alpine                                            "docker-entrypoint.s…"   postgres      3 hours ago      Up 6 minutes (healthy)   5432/tcp
+demo-app               localhost:8081/docker/student-highlander/pipeline-lab:0.1.0   "python -m flask --a…"   app           38 minutes ago   Up 6 minutes             0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp
 
 $ curl -s -o /dev/null -w "HTTP %{http_code}" http://localhost:8082/router/api/v1/system/health
 HTTP 200
 
 === Шаг 0.4. jfrog CLI ===
-Настраиваю подключение jf к Artifactory...
-$ jf c add lab --url=http://localhost:8082 --user=admin --password=*** --interactive=false
-12:16:14 [Warn] Server ID 'lab': --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
 
 $ jf --version
 jf version 2.138.1
 
 $ timeout 60 jf rt ping
-12:16:15 [Warn] Server ID 'lab' (saved config): --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
+13:26:10 [Warn] Server ID 'lab' (saved config): --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
 To fix it, run: jf config add lab --url http://localhost:8082/ --access-token <token> --overwrite
 OK
 
@@ -35,7 +33,7 @@ Password:			***
 Access token:			*** (Subject: 'jfrt@01mac3wychyr2g1t4yzw0815fy/users/admin')
 Default:			true
 
-12:16:15 [Warn] Server ID 'lab' (saved config): --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
+13:26:10 [Warn] Server ID 'lab' (saved config): --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
 To fix it, run: jf config add lab --url http://localhost:8082/ --access-token <token> --overwrite
 
 === Шаг 6. Репозитории Artifactory ===
@@ -75,14 +73,13 @@ $ curl -s -u admin:*** http://localhost:8081/artifactory/api/repositories
 === Шаг 6.3. Pull через Artifactory ===
 
 $ docker login localhost:8081 -u admin --password-stdin
-
-Configure a credential helper to remove this warning. See
-https://docs.docker.com/go/credential-store/
-
 Login Succeeded
 
 $ docker pull localhost:8081/docker/student-highlander/pipeline-lab:latest
-Error response from daemon: failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:latest": localhost:8081/docker/student-highlander/pipeline-lab:latest: not found
+latest: Pulling from docker/student-highlander/pipeline-lab
+Digest: sha256:4b12c9c815668c08170ae9d54360a269e1e291adb656f4184823a6a1f28aa3f7
+Status: Image is up to date for localhost:8081/docker/student-highlander/pipeline-lab:latest
+localhost:8081/docker/student-highlander/pipeline-lab:latest
 
 === Шаг 7. Деплой ===
 
@@ -90,23 +87,28 @@ $ grep image docker-compose.deploy.yml
     image: localhost:8081/docker/student-highlander/pipeline-lab:latest
 
 $ docker compose -f docker-compose.deploy.yml up -d
- Image localhost:8081/docker/student-highlander/pipeline-lab:latest Pulling 
- Image localhost:8081/docker/student-highlander/pipeline-lab:latest Error failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:latest": localhost:8081/docker/student-highlander/pipeline-lab:latest: not found
-Error response from daemon: failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:latest": localhost:8081/docker/student-highlander/pipeline-lab:latest: not found
+time="2026-12-21T13:26:12Z" level=warning msg="Found orphan containers (artifactory, artifactory-postgres) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container demo-app Recreate 
+ Container demo-app Recreated 
+ Container demo-app Starting 
+ Container demo-app Started 
 
 $ docker compose -f docker-compose.deploy.yml ps
-NAME                   IMAGE                                                   COMMAND                  SERVICE       CREATED             STATUS                    PORTS
-artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest   "/usr/local/bin/fips…"   artifactory   About an hour ago   Up 34 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
-artifactory-postgres   postgres:16-alpine                                      "docker-entrypoint.s…"   postgres      About an hour ago   Up 34 minutes (healthy)   5432/tcp
+NAME                   IMAGE                                                          COMMAND                  SERVICE       CREATED          STATUS                   PORTS
+artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest          "/usr/local/bin/fips…"   artifactory   3 hours ago      Up 6 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+artifactory-postgres   postgres:16-alpine                                             "docker-entrypoint.s…"   postgres      3 hours ago      Up 6 minutes (healthy)   5432/tcp
+demo-app               localhost:8081/docker/student-highlander/pipeline-lab:latest   "python -m flask --a…"   app           11 seconds ago   Up 1 second              0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp
 
 $ curl -s localhost:8080/health
+{"status":"ok"}
 
 
 $ curl -s localhost:8080
+{"message":"\u043d\u043e\u0432\u0430\u044f \u0432\u0435\u0440\u0441\u0438\u044f","service":"demo-app","version":"fea968c9b272915bff808f7aafb3dd2e48ab9d7a"}
 
 
 $ git log --oneline -1
-0a7766d scripts: jf CLI без интерактивных вопросов, таймауты
+fea968c logs: диагностика
 
 Лог сохранён: report-logs/lesson1.txt
 Отправьте его в репозиторий:
