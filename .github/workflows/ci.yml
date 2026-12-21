@@ -72,6 +72,7 @@ jobs:
           image-ref: pipeline-lab:scan
           severity: CRITICAL,HIGH
           ignore-unfixed: true
+          trivyignores: .trivyignore
           exit-code: "1"
 
       - name: Login to GHCR
