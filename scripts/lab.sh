@@ -26,6 +26,7 @@ DEPLOY=docker-compose.deploy.yml
 export CI=true JFROG_CLI_AVOID_NEW_VERSION_WARNING=true JFROG_CLI_REPORT_USAGE=false
 
 run() { echo; echo "\$ $*"; "$@" 2>&1 </dev/null; }
+must() { run "$@" || { echo; echo "ОШИБКА: команда выше не выполнилась. Дальше не продолжаю."; exit 1; }; }
 need_pass() { : "${ART_PASSWORD:?Сначала: read -rsp \"Пароль admin Artifactory: \" ART_PASSWORD; echo; export ART_PASSWORD}"; }
 
 art_login() {
@@ -53,7 +54,7 @@ set_image() {   # set_image <полный адрес образа>
 }
 
 deploy_check() {
-  run docker compose -f "$DEPLOY" up -d
+  must docker compose -f "$DEPLOY" up -d
   for i in $(seq 1 30); do curl -fsS localhost:8080/health >/dev/null 2>&1 && break; sleep 1; done
   run docker compose -f "$DEPLOY" ps
   run curl -s localhost:8080/health; echo
@@ -72,19 +73,19 @@ wait_image() {  # wait_image <версия> — ждёт, пока CI опубл
 }
 
 release_tag() { # release_tag v1.2.3 — ставит тег на текущий коммит и пушит
-  git pull -q --rebase
+  git pull -q --rebase --autostash
   if git rev-parse "$1" >/dev/null 2>&1; then echo "Тег $1 уже есть"; else
     run git tag "$1"
-    run git push origin "$1"
+    must git push origin "$1"
   fi
   run git log --oneline -1 "$1"
 }
 
 promote() {     # promote <версия> — virtual → staging → release (копия)
-  run docker pull "$VIRT:$1"
-  run docker tag "$VIRT:$1" "$STG:$1"
-  run docker push "$STG:$1"
-  run jf rt docker-promote "$IMG" docker-staging-local docker-release-local --source-tag="$1" --copy
+  must docker pull "$VIRT:$1"
+  must docker tag "$VIRT:$1" "$STG:$1"
+  must docker push "$STG:$1"
+  must jf rt docker-promote "$IMG" docker-staging-local docker-release-local --source-tag="$1" --copy
   run jf rt s "docker-release-local/$IMG/"
 }
 
@@ -112,8 +113,8 @@ lesson1)
   curl -s -u "admin:$ART_PASSWORD" "http://$REG/artifactory/api/repositories"; echo
   echo; echo "=== Шаг 6.3. Pull через Artifactory ==="
   art_login
-  git pull -q --rebase
-  run docker pull "$VIRT:latest"
+  git pull -q --rebase --autostash
+  must docker pull "$VIRT:latest"
   echo; echo "=== Шаг 7. Деплой ==="
   set_image "$VIRT:latest"
   deploy_check
@@ -123,7 +124,7 @@ task02)
   need_pass; art_login
   release_tag v0.1.0
   wait_image 0.1.0
-  run docker pull "$VIRT:0.1.0"
+  must docker pull "$VIRT:0.1.0"
   set_image "$VIRT:0.1.0"
   deploy_check
   ;;
@@ -138,7 +139,7 @@ task06)
   ;;
 task07)
   need_pass; art_login
-  git pull -q --rebase
+  git pull -q --rebase --autostash
   echo "=== Новая версия 0.2.0: новое поле в ответе / ==="
   python3 - <<'PY'
 p = "app/app.py"
@@ -154,7 +155,7 @@ PY
   wait_image 0.2.0
   echo; echo "=== Деплой 0.2.0 ==="
   set_image "$VIRT:0.2.0"
-  run docker pull "$VIRT:0.2.0"
+  must docker pull "$VIRT:0.2.0"
   deploy_check
   echo; echo "=== «Инцидент»: откат на 0.1.0 без пересборки ==="
   set_image "$REL:0.1.0"
@@ -166,7 +167,7 @@ PY
 task08)
   need_pass; art_login; jf_setup
   echo "=== 1. Чек-лист репозитория ==="
-  git pull -q --rebase
+  git pull -q --rebase --autostash
   run ls .github/workflows
   run cat .trivyignore
   echo; echo "=== 2. Релиз v1.0.0 ==="
