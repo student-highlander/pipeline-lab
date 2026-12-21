@@ -1,0 +1,72 @@
+### task06 · 2026-12-21 12:21:03
+
+$ docker login localhost:8081 -u admin --password-stdin
+Login Succeeded
+=== Образ 0.1.0: staging → release ===
+
+$ docker pull localhost:8081/docker/student-highlander/pipeline-lab:0.1.0
+Error response from daemon: failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:0.1.0": localhost:8081/docker/student-highlander/pipeline-lab:0.1.0: not found
+
+$ docker tag localhost:8081/docker/student-highlander/pipeline-lab:0.1.0 localhost:8081/docker-staging-local/pipeline-lab:0.1.0
+Error response from daemon: No such image: localhost:8081/docker/student-highlander/pipeline-lab:0.1.0
+
+$ docker push localhost:8081/docker-staging-local/pipeline-lab:0.1.0
+The push refers to repository [localhost:8081/docker-staging-local/pipeline-lab]
+tag does not exist: localhost:8081/docker-staging-local/pipeline-lab:0.1.0
+
+$ jf rt docker-promote pipeline-lab docker-staging-local docker-release-local --source-tag=0.1.0 --copy
+12:21:03 [Warn] Server ID 'lab' (saved config): --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
+To fix it, run: jf config add lab --url http://localhost:8082/ --access-token <token> --overwrite
+12:21:03 [Info] Trace ID for JFrog Platform logs: e38ed788cdcbb497
+12:21:03 [Error] server response: 404 Not Found
+{
+  "errors": [
+    {
+      "status": 404,
+      "message": "Unable to find 'pipeline-lab/0.1.0'. Promotion aborted"
+    }
+  ]
+}
+
+$ jf rt s docker-release-local/pipeline-lab/
+12:21:03 [Warn] Server ID 'lab' (saved config): --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
+To fix it, run: jf config add lab --url http://localhost:8082/ --access-token <token> --overwrite
+12:21:03 [Info] Searching artifacts...
+12:21:03 [Info] Found 0 artifacts.
+[]
+
+=== Деплой из release ===
+
+$ grep image docker-compose.deploy.yml
+    image: localhost:8081/docker-release-local/pipeline-lab:0.1.0
+
+$ docker compose -f docker-compose.deploy.yml up -d
+ Image localhost:8081/docker-release-local/pipeline-lab:0.1.0 Pulling 
+ Image localhost:8081/docker-release-local/pipeline-lab:0.1.0 Error failed to resolve reference "localhost:8081/docker-release-local/pipeline-lab:0.1.0": localhost:8081/docker-release-local/pipeline-lab:0.1.0: not found
+Error response from daemon: failed to resolve reference "localhost:8081/docker-release-local/pipeline-lab:0.1.0": localhost:8081/docker-release-local/pipeline-lab:0.1.0: not found
+
+$ docker compose -f docker-compose.deploy.yml ps
+NAME                   IMAGE                                                   COMMAND                  SERVICE       CREATED             STATUS                    PORTS
+artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest   "/usr/local/bin/fips…"   artifactory   About an hour ago   Up 38 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+artifactory-postgres   postgres:16-alpine                                      "docker-entrypoint.s…"   postgres      About an hour ago   Up 38 minutes (healthy)   5432/tcp
+
+$ curl -s localhost:8080/health
+
+
+$ curl -s localhost:8080
+
+
+$ cat docker-compose.deploy.yml
+# Деплой приложения: образ приезжает НЕ из GHCR напрямую,
+# а через Artifactory (виртуальный docker-репозиторий).
+services:
+  app:
+    image: localhost:8081/docker-release-local/pipeline-lab:0.1.0
+    container_name: demo-app
+    ports:
+      - "8080:8000"
+    restart: unless-stopped
+
+Лог сохранён: report-logs/task06.txt
+Отправьте его в репозиторий:
+  git add report-logs docker-compose.deploy.yml && git commit -m 'logs: task06' && git push

@@ -1,0 +1,113 @@
+### lesson1 · 2026-12-21 12:16:14
+=== Стенд JCR ===
+
+$ docker compose ps
+NAME                   IMAGE                                                   COMMAND                  SERVICE       CREATED             STATUS                    PORTS
+artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest   "/usr/local/bin/fips…"   artifactory   About an hour ago   Up 33 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+artifactory-postgres   postgres:16-alpine                                      "docker-entrypoint.s…"   postgres      About an hour ago   Up 33 minutes (healthy)   5432/tcp
+
+$ curl -s -o /dev/null -w "HTTP %{http_code}" http://localhost:8082/router/api/v1/system/health
+HTTP 200
+
+=== Шаг 0.4. jfrog CLI ===
+Настраиваю подключение jf к Artifactory...
+$ jf c add lab --url=http://localhost:8082 --user=admin --password=*** --interactive=false
+12:16:14 [Warn] Server ID 'lab': --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
+
+$ jf --version
+jf version 2.138.1
+
+$ timeout 60 jf rt ping
+12:16:15 [Warn] Server ID 'lab' (saved config): --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
+To fix it, run: jf config add lab --url http://localhost:8082/ --access-token <token> --overwrite
+OK
+
+$ jf c show
+Server ID:			lab
+JFrog Platform URL:		http://localhost:8082/
+Artifactory URL:		http://localhost:8082/artifactory/
+Distribution URL:		http://localhost:8082/distribution/
+Xray URL:			http://localhost:8082/xray/
+Mission Control URL:		http://localhost:8082/mc/
+Pipelines URL:			http://localhost:8082/pipelines/
+User:				admin
+Password:			***
+Access token:			*** (Subject: 'jfrt@01mac3wychyr2g1t4yzw0815fy/users/admin')
+Default:			true
+
+12:16:15 [Warn] Server ID 'lab' (saved config): --password accepts only a reference token. Passwords and API keys are deprecated and will stop working on June 30th 2027. Use a reference token, or use --access-token.
+To fix it, run: jf config add lab --url http://localhost:8082/ --access-token <token> --overwrite
+
+=== Шаг 6. Репозитории Artifactory ===
+$ curl -s -u admin:*** http://localhost:8081/artifactory/api/repositories
+[ {
+  "key" : "docker-release-local",
+  "description" : "",
+  "type" : "LOCAL",
+  "url" : "http://localhost:8081/artifactory/docker-release-local",
+  "packageType" : "Docker"
+}, {
+  "key" : "docker-staging-local",
+  "description" : "",
+  "type" : "LOCAL",
+  "url" : "http://localhost:8081/artifactory/docker-staging-local",
+  "packageType" : "Docker"
+}, {
+  "key" : "example-repo-local",
+  "description" : "Example artifactory repository",
+  "type" : "LOCAL",
+  "url" : "http://localhost:8081/artifactory/example-repo-local",
+  "packageType" : "Generic"
+}, {
+  "key" : "docker-ghcr",
+  "description" : "",
+  "type" : "REMOTE",
+  "url" : "https://ghcr.io",
+  "packageType" : "Docker"
+}, {
+  "key" : "docker",
+  "description" : "",
+  "type" : "VIRTUAL",
+  "url" : "http://localhost:8081/artifactory/docker",
+  "packageType" : "Docker"
+} ]
+
+=== Шаг 6.3. Pull через Artifactory ===
+
+$ docker login localhost:8081 -u admin --password-stdin
+
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+
+Login Succeeded
+
+$ docker pull localhost:8081/docker/student-highlander/pipeline-lab:latest
+Error response from daemon: failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:latest": localhost:8081/docker/student-highlander/pipeline-lab:latest: not found
+
+=== Шаг 7. Деплой ===
+
+$ grep image docker-compose.deploy.yml
+    image: localhost:8081/docker/student-highlander/pipeline-lab:latest
+
+$ docker compose -f docker-compose.deploy.yml up -d
+ Image localhost:8081/docker/student-highlander/pipeline-lab:latest Pulling 
+ Image localhost:8081/docker/student-highlander/pipeline-lab:latest Error failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:latest": localhost:8081/docker/student-highlander/pipeline-lab:latest: not found
+Error response from daemon: failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:latest": localhost:8081/docker/student-highlander/pipeline-lab:latest: not found
+
+$ docker compose -f docker-compose.deploy.yml ps
+NAME                   IMAGE                                                   COMMAND                  SERVICE       CREATED             STATUS                    PORTS
+artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest   "/usr/local/bin/fips…"   artifactory   About an hour ago   Up 34 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+artifactory-postgres   postgres:16-alpine                                      "docker-entrypoint.s…"   postgres      About an hour ago   Up 34 minutes (healthy)   5432/tcp
+
+$ curl -s localhost:8080/health
+
+
+$ curl -s localhost:8080
+
+
+$ git log --oneline -1
+0a7766d scripts: jf CLI без интерактивных вопросов, таймауты
+
+Лог сохранён: report-logs/lesson1.txt
+Отправьте его в репозиторий:
+  git add report-logs docker-compose.deploy.yml && git commit -m 'logs: lesson1' && git push

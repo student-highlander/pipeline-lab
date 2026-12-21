@@ -1,0 +1,42 @@
+### task02 · 2026-12-21 12:18:12
+
+$ docker login localhost:8081 -u admin --password-stdin
+Login Succeeded
+
+$ git tag v0.1.0
+
+$ git push origin v0.1.0
+To https://github.com/student-highlander/pipeline-lab
+ * [new tag]         v0.1.0 -> v0.1.0
+
+$ git log --oneline -1 v0.1.0
+0a7766d scripts: jf CLI без интерактивных вопросов, таймауты
+
+Жду, пока GitHub Actions опубликует ghcr.io/student-highlander/pipeline-lab:0.1.0 (до 15 минут)...
+Образ ghcr.io/student-highlander/pipeline-lab:0.1.0 опубликован. Жду завершения smoke-джобы...
+
+$ docker pull localhost:8081/docker/student-highlander/pipeline-lab:0.1.0
+Error response from daemon: failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:0.1.0": localhost:8081/docker/student-highlander/pipeline-lab:0.1.0: not found
+
+$ grep image docker-compose.deploy.yml
+    image: localhost:8081/docker/student-highlander/pipeline-lab:0.1.0
+
+$ docker compose -f docker-compose.deploy.yml up -d
+ Image localhost:8081/docker/student-highlander/pipeline-lab:0.1.0 Pulling 
+ Image localhost:8081/docker/student-highlander/pipeline-lab:0.1.0 Error failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:0.1.0": localhost:8081/docker/student-highlander/pipeline-lab:0.1.0: not found
+Error response from daemon: failed to resolve reference "localhost:8081/docker/student-highlander/pipeline-lab:0.1.0": localhost:8081/docker/student-highlander/pipeline-lab:0.1.0: not found
+
+$ docker compose -f docker-compose.deploy.yml ps
+NAME                   IMAGE                                                   COMMAND                  SERVICE       CREATED             STATUS                    PORTS
+artifactory            releases-docker.jfrog.io/jfrog/artifactory-jcr:latest   "/usr/local/bin/fips…"   artifactory   About an hour ago   Up 38 minutes (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+artifactory-postgres   postgres:16-alpine                                      "docker-entrypoint.s…"   postgres      About an hour ago   Up 38 minutes (healthy)   5432/tcp
+
+$ curl -s localhost:8080/health
+
+
+$ curl -s localhost:8080
+
+
+Лог сохранён: report-logs/task02.txt
+Отправьте его в репозиторий:
+  git add report-logs docker-compose.deploy.yml && git commit -m 'logs: task02' && git push
