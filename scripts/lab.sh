@@ -22,7 +22,10 @@ STG=$REG/docker-staging-local/$IMG
 REL=$REG/docker-release-local/$IMG
 DEPLOY=docker-compose.deploy.yml
 
-run() { echo; echo "\$ $*"; "$@" 2>&1; }
+# jf CLI без интерактивных вопросов и проверки обновлений
+export CI=true JFROG_CLI_AVOID_NEW_VERSION_WARNING=true JFROG_CLI_REPORT_USAGE=false
+
+run() { echo; echo "\$ $*"; "$@" 2>&1 </dev/null; }
 need_pass() { : "${ART_PASSWORD:?Сначала: read -rsp \"Пароль admin Artifactory: \" ART_PASSWORD; echo; export ART_PASSWORD}"; }
 
 art_login() {
@@ -32,12 +35,15 @@ art_login() {
 
 jf_setup() {
   if ! command -v jf >/dev/null; then
-    (cd /tmp && curl -fsSL https://getcli.jfrog.io/v2-jf | sh >/dev/null && sudo mv jf /usr/local/bin/)
+    echo "Устанавливаю jf CLI..."
+    (cd /tmp && curl -fsSL https://getcli.jfrog.io/v2-jf | sh >/dev/null 2>&1 && sudo mv jf /usr/local/bin/)
   fi
-  if ! jf rt ping >/dev/null 2>&1; then
-    jf c rm lab --quiet >/dev/null 2>&1
-    jf c add lab --url=http://localhost:8082 --user=admin --password="$ART_PASSWORD" --interactive=false >/dev/null 2>&1
-    jf c use lab >/dev/null 2>&1
+  if ! timeout 30 jf rt ping </dev/null >/dev/null 2>&1; then
+    echo "Настраиваю подключение jf к Artifactory..."
+    timeout 30 jf c rm lab --quiet </dev/null >/dev/null 2>&1
+    echo "\$ jf c add lab --url=http://localhost:8082 --user=admin --password=*** --interactive=false"
+    timeout 60 jf c add lab --url=http://localhost:8082 --user=admin --password="$ART_PASSWORD" --interactive=false </dev/null 2>&1
+    timeout 30 jf c use lab </dev/null >/dev/null 2>&1
   fi
 }
 
@@ -99,7 +105,7 @@ lesson1)
   echo; echo "=== Шаг 0.4. jfrog CLI ==="
   jf_setup
   run jf --version
-  run jf rt ping
+  run timeout 60 jf rt ping
   run jf c show
   echo; echo "=== Шаг 6. Репозитории Artifactory ==="
   echo "\$ curl -s -u admin:*** http://$REG/artifactory/api/repositories"
