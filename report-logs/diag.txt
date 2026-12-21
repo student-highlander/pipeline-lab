@@ -1,0 +1,74 @@
+== 1. Пакет в GHCR публичный? (запрос без логина) ==
+anonymous tags/list: HTTP 200
+{"name":"student-highlander/pipeline-lab","tags":["b8b8b5507937c58541cbe5c1cdd8ad9cf91cfbf7","latest","63972514a7b62ac9e2d6d985aa3e77ca73fb02f5","fcd2094c9d6bde32c644d5523c6a79a23f9e2f3f","d3c8c53af7a83071514c8e101bb38a31e9719efa","sha-7dda97b","sha-5df3a52","sha-4bcc270","sha-7cd564e","sha-8f67a27","sha-a761f6b","216dd04bcde7174cf300b8619385480784523cf8","sha-216dd04","sha-63bf13d","sha-9e36499",
+
+== 2. Настройки remote docker-ghcr (без пароля) ==
+key = None
+rclass = None
+packageType = None
+url = None
+username = None
+enableTokenAuthentication = None
+offline = None
+blackedOut = None
+missedRetrievalCachePeriodSecs = None
+externalDependenciesEnabled = None
+dockerApiVersion = None
+== 2b. Настройки virtual docker ==
+key = None
+rclass = None
+packageType = None
+repositories = None
+defaultDeploymentRepo = None
+
+== 3. Манифест 0.1.0 через API Artifactory ==
+docker-ghcr: HTTP 404
+{"errors":[{"code":"NOT FOUND","message":"Invalid username/password configured for Remote Docker repository: docker-ghcr: Error in getting information for 'student-highlander/pipeline-lab/0.1.0/list.manifest.json' (java.lang.IllegalStateException: Can't fetch token for repo: docker-ghcr realm: https
+docker: HTTP 404
+{"errors":[{"code":"MANIFEST_UNKNOWN","message":"The named manifest is not known to the registry.","detail":{"manifest":"student-highlander/pipeline-lab"}}]}
+
+== 4. Как ходит docker: /v2 на портах 8081 и 8082 ==
+port 8081 /v2/docker/...: HTTP 404
+{"errors":[{"code":"MANIFEST_UNKNOWN","message":"The named manifest is not known to the registry.","detail":{"manifest":"student-highlander/pipeline-lab"}}]}
+port 8082 /v2/docker/...: HTTP 404
+{"errors":[{"code":"MANIFEST_UNKNOWN","message":"The named manifest is not known to the registry.","detail":{"manifest":"student-highlander/pipeline-lab"}}]}
+
+== 5. Логи Artifactory про ghcr/pipeline-lab ==
+2026-12-21T11:50:12.105Z [jfrt ] [INFO ] [fefad5b988c4e194d65330f33263680e] [ateRepositoryConfigService:198] [http-nio-8081-exec-1] - Creating repository docker-ghcr
+2026-12-21T11:50:12.563Z [jfrt ] [INFO ] [fefad5b988c4e194d65330f33263680e] [r.u.CreateRepoConfigHelper:243] [http-nio-8081-exec-1] - Successfully created remote repository config docker-ghcr with package type docker
+2026-12-21T11:50:12.638Z [jfrt ] [INFO ] [fefad5b988c4e194d65330f33263680e] [RepoConfigChangeInterceptor:49] [http-nio-8081-exec-1] - Repository 'docker-ghcr' configuration has been updated. Changes: [{"attributeName":"packageTypeConfig»externalDependenciesRemoteRepoRef"}]
+2026-12-21T11:50:12.640Z [jfrt ] [INFO ] [fefad5b988c4e194d65330f33263680e] [ateRepositoryConfigService:128] [http-nio-8081-exec-1] - Successfully created repository docker-ghcr with package type docker
+2026-12-21T12:16:16.580Z [jfrt ] [INFO ] [38d43cdbedf4ad9dd4af69b106575e7c] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-1] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:16:16.709Z [jfrt ] [INFO ] [0af25893503f8a551a5f9cfdbc09df0b] [DockerV2VirtualRepoHandler:308] [ttp-nio-8081-exec-10] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:20:21.881Z [jfrt ] [INFO ] [84ea7e4b73163ebfced5fa9b2fb0413e] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-2] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:20:22.002Z [jfrt ] [INFO ] [48b74c0a99252847e6eba96ef703cf63] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-6] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:21:03.426Z [jfrt ] [INFO ] [6e38329afeb85eab652284d6eda48258] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-1] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:24:28.321Z [jfrt ] [INFO ] [425e5c902cdd790dd12de16e06734ea9] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-6] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:24:28.426Z [jfrt ] [INFO ] [19471d928bbc6a63d946d0d7c1a69a1d] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-2] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:27:57.489Z [jfrt ] [INFO ] [7884a61f7483bfc2ca7ac18369d7a44e] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-5] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:30:58.593Z [jfrt ] [INFO ] [07fff2cf8eff08a364e7e975aade5992] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-9] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:35:20.369Z [jfrt ] [WARN ] [4c19eda3c6e6c06b2c6419510cb6f05e] [o.a.r.RemoteRepoBase:700      ] [http-nio-8081-exec-6] - docker-ghcr: Error in getting information for 'student-highlander/pipeline-lab/0.1.0/list.manifest.json' (java.lang.IllegalStateException: Can't fetch token for repo: docker-ghcr realm: https://ghcr.io/token scope:repository:student-highlander/pipeline-lab:pull).
+2026-12-21T12:35:20.369Z [jfrt ] [INFO ] [4c19eda3c6e6c06b2c6419510cb6f05e] [.m.OnlineMonitorServiceImpl:62] [http-nio-8081-exec-6] - Creating online scheduler for docker-ghcr
+2026-12-21T12:35:20.736Z [jfrt ] [WARN ] [4c19eda3c6e6c06b2c6419510cb6f05e] [o.a.r.RemoteRepoBase:700      ] [http-nio-8081-exec-6] - docker-ghcr: Error in getting information for 'student-highlander/pipeline-lab/0.1.0/list.manifest.json' (java.lang.IllegalStateException: Can't fetch token for repo: docker-ghcr realm: https://ghcr.io/token scope:repository:student-highlander/pipeline-lab:pull).
+2026-12-21T12:35:20.737Z [jfrt ] [INFO ] [4c19eda3c6e6c06b2c6419510cb6f05e] [.m.OnlineMonitorServiceImpl:62] [http-nio-8081-exec-6] - Creating online scheduler for docker-ghcr
+2026-12-21T12:35:20.752Z [jfrt ] [INFO ] [9d83a7dbc01b742593128b2cc73728e4] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-4] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:35:20.765Z [jfrt ] [INFO ] [08914231e625fbfa7627b9983c15c741] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-1] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+2026-12-21T12:35:20.793Z [jfrt ] [INFO ] [84bc190f423a26c29d22ed703c146546] [DockerV2VirtualRepoHandler:308] [http-nio-8081-exec-8] - Deny access to the file because of include/exclude patterns. Repo key: docker, path student-highlander/pipeline-lab, include pattern 'docker-ghcr', exclude pattern .
+--- request log ---
+2026-12-21T12:24:58.925Z|81b9ece40b525c11ae274915c7697748|172.18.0.1|admin|HEAD|/api/docker/docker-release-local/v2/pipeline-lab/manifests/0.1.0|404|-1|0|4|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(compose/v5.6.1)
+2026-12-21T12:27:57.411Z|be77942dcd85afe12d1f27057965faa1|172.18.0.1|non_authenticated_user|HEAD|/api/docker/docker/v2/student-highlander/pipeline-lab/manifests/1.0.0|401|-1|0|2|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(Docker-Client/29.9.2-2 \(linux\))
+2026-12-21T12:27:57.490Z|7884a61f7483bfc2ca7ac18369d7a44e|172.18.0.1|admin|HEAD|/api/docker/docker/v2/student-highlander/pipeline-lab/manifests/1.0.0|404|-1|0|12|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(Docker-Client/29.9.2-2 \(linux\))
+2026-12-21T12:27:57.865Z|9a04ecd259d3eacca203418e44b6396d|172.18.0.1|non_authenticated_user|HEAD|/api/docker/docker-release-local/v2/pipeline-lab/manifests/1.0.0|401|-1|0|1|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(compose/v5.6.1)
+2026-12-21T12:27:57.874Z|9a04ecd259d3eacca203418e44b6396d|172.18.0.1|admin|HEAD|/api/docker/docker-release-local/v2/pipeline-lab/manifests/1.0.0|404|-1|0|4|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(compose/v5.6.1)
+2026-12-21T12:30:58.581Z|1c7b31d396f9fe357a46f48c53759c92|172.18.0.1|non_authenticated_user|HEAD|/api/docker/docker/v2/student-highlander/pipeline-lab/manifests/1.0.1|401|-1|0|2|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(Docker-Client/29.9.2-2 \(linux\))
+2026-12-21T12:30:58.594Z|07fff2cf8eff08a364e7e975aade5992|172.18.0.1|admin|HEAD|/api/docker/docker/v2/student-highlander/pipeline-lab/manifests/1.0.1|404|-1|0|2|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(Docker-Client/29.9.2-2 \(linux\))
+2026-12-21T12:30:58.931Z|adcdaf71a451f0b926b477d57b23406e|172.18.0.1|non_authenticated_user|HEAD|/api/docker/docker-release-local/v2/pipeline-lab/manifests/1.0.1|401|-1|0|1|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(compose/v5.6.1)
+2026-12-21T12:30:58.940Z|adcdaf71a451f0b926b477d57b23406e|172.18.0.1|admin|HEAD|/api/docker/docker-release-local/v2/pipeline-lab/manifests/1.0.1|404|-1|0|3|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(compose/v5.6.1)
+2026-12-21T12:31:29.437Z|3e2f7d6e533e89a587390fcb023ba571|172.18.0.1|non_authenticated_user|HEAD|/api/docker/docker-release-local/v2/pipeline-lab/manifests/1.0.0|401|-1|0|1|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(compose/v5.6.1)
+2026-12-21T12:31:29.446Z|3e2f7d6e533e89a587390fcb023ba571|172.18.0.1|admin|HEAD|/api/docker/docker-release-local/v2/pipeline-lab/manifests/1.0.0|404|-1|0|3|docker/29.9.2-2 go/go1.27.3 git-commit/0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c kernel/6.8.0-1073-azure os/linux arch/amd64 containerd-client/2.4.2+unknown storage-driver/overlayfs UpstreamClient(compose/v5.6.1)
+2026-12-21T12:35:20.738Z|4c19eda3c6e6c06b2c6419510cb6f05e|172.18.0.1|admin|GET|/api/docker/docker-ghcr/v2/student-highlander/pipeline-lab/manifests/0.1.0|404|-1|432|898|curl/8.5.0
+2026-12-21T12:35:20.753Z|9d83a7dbc01b742593128b2cc73728e4|172.18.0.1|admin|GET|/api/docker/docker/v2/student-highlander/pipeline-lab/manifests/0.1.0|404|-1|157|4|curl/8.5.0
+2026-12-21T12:35:20.766Z|08914231e625fbfa7627b9983c15c741|172.18.0.1|admin|GET|/api/docker/docker/v2/student-highlander/pipeline-lab/manifests/0.1.0|404|-1|157|3|curl/8.5.0
+2026-12-21T12:35:20.795Z|84bc190f423a26c29d22ed703c146546|172.18.0.1|admin|GET|/api/docker/docker/v2/student-highlander/pipeline-lab/manifests/0.1.0|404|-1|157|13|curl/8.5.0
+
+Готово: report-logs/diag.txt
