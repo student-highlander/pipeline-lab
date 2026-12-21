@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       app_version: ${{ steps.ver.outputs.app_version }}
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
 
@@ -83,6 +84,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push image
+        id: push
         uses: docker/build-push-action@v6
         with:
           context: app
@@ -105,7 +107,8 @@ jobs:
 
       - name: Run image
         run: |
-          IMAGE=ghcr.io/student-highlander/pipeline-lab:sha-${GITHUB_SHA::7}
+          # точный образ из этого прогона (по digest), а не общий тег sha-*
+          IMAGE=ghcr.io/student-highlander/pipeline-lab@${{ needs.docker.outputs.digest }}
           docker pull "$IMAGE"
           docker run -d --name app -p 8000:8000 "$IMAGE"
 
